@@ -16,6 +16,7 @@ button,input{font:inherit;color:inherit}button{min-height:54px;border:2px solid 
 table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden}td{padding:8px 10px;border-bottom:1px solid #E7EBF1}td:first-child{width:8px;padding:0;background:var(--k)}td:last-child{text-align:right;font-weight:700;font-size:20px}td small{display:block;color:#565C67;font-size:14px}tr.jo td:nth-child(2){font-weight:700}
 #bz{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));height:34vh;min-height:170px;max-height:300px;border-radius:28px;border:0;border-bottom:10px solid #7d0a1d;background:var(--r);color:#fff;font-size:34px;font-weight:800;line-height:1.15}#bz:active:not(:disabled){transform:translateY(6px);border-bottom-width:4px}#bz:disabled{opacity:1;background:#6E7480;border-bottom-color:#4b515b;font-size:24px}#bz.ok:disabled{background:#23783A;border-bottom-color:#174f26}
 .bt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bt .p{grid-column:1/-1}.bt .e{border:3px solid var(--k)}.bt .e.on{background:var(--k);color:#fff}
+#nm{font-size:20px;letter-spacing:0;text-transform:none;margin-bottom:10px}.ca .p{width:100%}
 #bz.de{background:var(--k);border-bottom-color:#0005}
 :focus-visible{outline:3px solid #5b87c5;outline-offset:2px}
 </style></head><body><header><b id="ti">Patrouille</b><span id="tp"></span></header><main id="m" aria-live="polite"></main>
@@ -904,6 +905,7 @@ const EQ=['#C8102E','#1F5FA8','#23783A','#A84C00','#6B3FA0','#00707A'],$=i=>docu
 const [code,cle]=decodeURIComponent(location.hash.slice(1)).split('.').map((x,i)=>i?x:x.toUpperCase());
 let D,S=null,Q=0,P=null,moi=null,dec=0,lie=false,buzzQ=0,refus='',envoi=0;const mk='jeu284.'+code;
 const lis=()=>{try{const v=localStorage.getItem(mk);return v===null?null:+v}catch(e){return null}},ecris=v=>{try{localStorage.setItem(mk,v)}catch(e){}};
+let nomSaisi='';
 addEventListener('hashchange',()=>location.reload());
 function saisie(msg){const M=$('m');M.textContent='';h(M,'h1','Entrez le code affiché à l’écran');if(msg)h(M,'p',msg);const i=h(M,'input');i.maxLength=5;i.autocapitalize='characters';i.autocomplete='off';i.setAttribute('aria-label','Code de la partie');const b=h(M,'button','Rejoindre','p');b.onclick=()=>{const v=i.value.trim().toUpperCase();if(v.length===5)location.hash=v};i.onkeydown=e=>{if(e.key==='Enter')b.click()}}
 const message=(t,x)=>{const M=$('m');M.textContent='';h(M,'h1',t);if(x)h(M,'p',x);return M};
@@ -915,7 +917,7 @@ async function debut(){if(!code||!/^[A-Z2-9]{5}$/.test(code))return saisie(code?
   D.suivre(B+'pil',v=>{P=v?JSON.parse(v):null;envoi=0;dessine()},()=>{P=null;refus='Ce code formateur a déjà servi. Sur l’ordinateur : Téléphones, puis « Changer de téléphone formateur ».';dessine()})}
  else{moi=lis();if(moi!=null)rejoindre(moi)}}
 function rejoindre(i){moi=i;ecris(i);D.absent(D.B+'joueurs/'+D.uid);D.set(D.B+'joueurs/'+D.uid,i+1).catch(()=>{});dessine()}
-const appui=b=>{if(b.disabled)return;const q=Q;buzzQ=q;b.disabled=true;b.textContent='Envoyé…';if(navigator.vibrate)navigator.vibrate(80);D.set(D.B+'buzz/'+D.uid,{e:moi+1,q,t:D.heure}).catch(()=>{if(buzzQ===q)buzzQ=0;dessine()})};
+const appui=(b,plus)=>{if(b.disabled)return;const q=Q;buzzQ=q;b.disabled=true;b.textContent='Envoyé…';if(navigator.vibrate)navigator.vibrate(80);D.set(D.B+'buzz/'+D.uid,{e:moi+1,q,t:D.heure,...plus}).catch(()=>{if(buzzQ===q)buzzQ=0;dessine()})};
 const pts=n=>n+' point'+(n>1?'s':'');
 function temps(){if(!S||S.reste==null)return $('tp').textContent='';const t=S.reste<=0?-S.reste:Math.max(0,Math.round((S.reste-Date.now()-dec)/1000));$('tp').textContent=t?(t/60|0)+':'+String(t%60).padStart(2,'0')+(S.reste<=0?' (pause)':''):'Dernier tour'}setInterval(temps,1000);
 function tableau(M){if(!S.pts)return;const t=h(M,'table');S.eq.map((n,i)=>i).sort((a,b)=>S.pts[b]-S.pts[a]).forEach(i=>{const r=h(t,'tr',null,i===S.tr&&S.ph!=='fin'?'jo':'');r.style.setProperty('--k',EQ[i]);h(r,'td');const c=h(r,'td',S.eq[i]+(i===moi?' (vous)':''));h(c,'small',S.lieu[i]);h(r,'td',S.pts[i])})}
@@ -923,7 +925,7 @@ function carteQ(M){const q=S.q,c=h(M,'div',null,'ca');h(c,'h2',S.jeu+(q.j==='err
  if(q.j==='err'){const p=h(c,'p');let n;for(const [k,x] of q.l)if(k===3)n=x;else if(k)h(p,k===1?'s':'span',x,k===2?'v':'');else p.append(x);if(n)h(c,'small',n)}
  else if(q.j==='ins'&&!q.l.length)h(c,'p','Regardez l’écran !');
  else{const u=h(c,'ul');for(const [k,x,l] of q.l){const e=h(u,'li');if(q.j==='liste'||q.j==='ins'){if(l)h(e,'small',l);h(e,k===2?'b':'span',x||'?')}else if(q.j==='qual')h(e,k===2?'b':'span',(k===1?'• ':'')+x);else h(e,k===2?'b':'span',x)}}}
-function dessine(){if(!S)return;const M=$('m'),y=scrollY;if(cle)return pilote(M,y);
+function dessine(){if(!S)return;const M=$('m'),y=scrollY;if(cle)return pilote(M,y);if(S.ph==='attente'&&document.activeElement&&document.activeElement.id==='nm')return;
  if(moi==null||moi>=S.eq.length){$('ti').textContent='Patrouille';document.documentElement.style.setProperty('--k','#10243E');M.textContent='';h(M,'h1','Choisissez votre équipe');const d=h(M,'div',null,'ch');S.eq.forEach((n,i)=>{const b=h(d,'button',n);b.style.setProperty('--k',EQ[i]);b.onclick=()=>rejoindre(i)});return}
  document.documentElement.style.setProperty('--k',EQ[moi]);$('ti').textContent=S.eq[moi]+(S.pts?' • '+pts(S.pts[moi]):'');temps();M.textContent='';if(!lie)h(M,'p','Connexion perdue, nouvelle tentative…','pt');
  const T=S.tr===moi,bz=S.bz,dans=S.mode==='tous'||T||S.adv===moi;let t='',x='';
@@ -935,14 +937,15 @@ function dessine(){if(!S)return;const M=$('m'),y=scrollY;if(cle)return pilote(M,
  else if(bz){t=!dans?'Duel : '+S.eq[S.tr]+' contre '+S.eq[S.adv]:'Buzzez dès que vous savez !';x='Bonne réponse : '+pts(S.val||2)}
  else{t=S.mode==='tous'?'Tout le monde répond':S.mode==='duel'?S.eq[S.tr]+' contre '+S.eq[S.adv]:T?'À vous de répondre':S.eq[S.tr]+' répond';x=S.fini?'':S.mode==='duel'&&!dans?'Observez le duel.':'Écrivez votre réponse sur l’ardoise.'}
  h(M,'h1',t);if(x)h(M,'p',x);if(S.ph==='carte')carteQ(M);if(!bz||!dans)tableau(M);
- if(S.ph==='attente'){const b=h(M,'button','Changer d’équipe');b.onclick=()=>{moi=null;try{localStorage.removeItem(mk)}catch(e){}dessine()}}
+ if(S.ph==='attente'){const a=(S.prop||[]).includes(moi),f=h(M,'div',null,'ca');h(f,'h2','Un nom pour votre équipe ?');if(a||buzzQ===Q)h(f,'p','Nom envoyé : le formateur doit le valider.');else{if((S.refus||[]).includes(moi))h(f,'p','Nom refusé ou déjà pris. Proposez-en un autre.').style.color='var(--r)';const i=h(f,'input');i.id='nm';i.maxLength=18;i.autocomplete='off';i.value=nomSaisi;i.setAttribute('aria-label','Nom de l’équipe');i.oninput=()=>nomSaisi=i.value;i.onblur=()=>setTimeout(dessine,250);const b=h(f,'button','Proposer ce nom','p');b.onclick=()=>{const nom=nomSaisi.trim();if(!nom||!lie)return i.focus();nomSaisi='';i.onblur=null;i.blur();appui(b,{nom})};i.onkeydown=e=>{if(e.key==='Enter')b.click()}}
+  const b=h(M,'button','Changer d’équipe');b.onclick=()=>{moi=null;try{localStorage.removeItem(mk)}catch(e){}dessine()}}
  if(bz&&dans){const b=h(M,'button',null);b.id='bz';const o=(bz.o||[]).indexOf(moi),ko=(bz.ko||[]).includes(moi),tete=(bz.o||[]).find(i=>!(bz.ko||[]).includes(i));
   b.disabled=!bz.ouv||o>=0||ko||buzzQ===Q||!lie;b.className=tete===moi?'ok':'';b.textContent=ko?'Mauvaise réponse':tete===moi?'À vous de répondre !':o>=0?(o+1)+'ᵉ : tenez-vous prêts':buzzQ===Q?'Envoyé…':!bz.ouv?'Buzzer fermé':'BUZZ';
   b.onpointerdown=b.onclick=()=>appui(b)}
  if(S.ph==='de'&&T&&!S.roule){const b=h(M,'button',buzzQ===Q?'Envoyé…':'Lancer le dé','de');b.id='bz';b.disabled=buzzQ===Q||!lie;b.onclick=()=>appui(b)}
  scrollTo(0,y)}
 function pilote(M,y){$('ti').textContent='Formateur';temps();M.textContent='';if(!P)return void message(refus?'Accès refusé':'Connexion…',refus);if(!lie)h(M,'p','Connexion perdue, nouvelle tentative…','pt');
- h(M,'h1',S.ph==='attente'?'Réglez la partie sur l’ordinateur':S.ph==='fin'?'Fin de la patrouille':S.ph==='carte'?S.jeu+' • '+(S.mode==='tous'?'tous':S.mode==='duel'?S.eq[S.tr]+' / '+S.eq[S.adv]:S.eq[S.tr]):S.ph==='case'?S.eq[S.tr]+' : '+S.cas:S.roule?'Le dé roule…':'À '+S.eq[S.tr]+' de jouer');if(S.note&&S.ph==='de')h(M,'p',S.note);
+ h(M,'h1',S.ph==='attente'?'Réglez la partie sur l’ordinateur':S.ph==='fin'?'Fin de la patrouille':S.ph==='carte'?S.jeu+' • '+(S.mode==='tous'?'tous':S.mode==='duel'?S.eq[S.tr]+' / '+S.eq[S.adv]:S.eq[S.tr]):S.ph==='case'?S.eq[S.tr]+' : '+S.cas:S.roule?'Le dé roule…':S.eq[S.tr]+' : à eux de jouer');if(S.note&&S.ph==='de')h(M,'p',S.note);
  if(P.r.length){const c=h(M,'div',null,'ca so');h(c,'h2','Réponse (vous seul la voyez)');const u=h(c,'ul');for(const x of P.r)h(u,'li',x)}
  if(S.bz&&(S.bz.o||[]).length)h(M,'p','Buzz : '+S.bz.o.map((i,k)=>(k+1)+'. '+S.eq[i]+((S.bz.ko||[]).includes(i)?' (faux)':'')).join('   '));
  const g=[h(M,'div',null,'bt'),h(M,'div',null,'bt')];P.b.map((b,i)=>[b,i]).sort((a,b)=>b[0][1]-a[0][1]||a[0][5]-b[0][5]).forEach(([[t,p,d,e,on,o],i])=>{const b=h(g[e?1:0],'button',t,(p?'p ':'')+(e?'e ':'')+(on?'on':''));if(e)b.style.setProperty('--k',EQ[e-1]);b.disabled=!!d||envoi===P.v||!lie;b.onclick=()=>{if(t==='Terminer'&&!confirm('Terminer la partie ?'))return;envoi=P.v;document.querySelectorAll('.bt button').forEach(x=>x.disabled=true);D.set(D.B+'cmd',{v:P.v,i,n:Date.now()}).catch(()=>{envoi=0;dessine()});const v=P.v;setTimeout(()=>{if(envoi===v){envoi=0;dessine()}},2500)}});
