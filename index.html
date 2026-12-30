@@ -927,6 +927,7 @@ function dessine(){if(!S)return;const M=$('m'),y=scrollY;if(cle)return pilote(M,
  const T=S.tr===moi,bz=S.bz,dans=S.mode==='tous'||T||S.adv===moi;let t='',x='';
  if(S.ph==='attente'){t='Vous êtes dans la patrouille';x='La partie va commencer. Gardez cette page ouverte.'}
  else if(S.ph==='fin'){const m=Math.max(...S.pts);t=S.pts[moi]===m&&m?'Vous terminez en tête !':'Fin de la patrouille'}
+ else if(S.ph==='de'&&S.roule){t='Le dé roule…';x=S.eq[S.tr]+' se déplace.'}
  else if(S.ph==='de'){t=T?'À vous de jouer':'Au tour de '+S.eq[S.tr];x=S.note||''}
  else if(S.ph==='case'){t=S.lieu[S.tr]+' : '+(S.cas||'');x=T?'C’est votre case.':S.eq[S.tr]+' est sur cette case.'}
  else if(bz){t=!dans?'Duel : '+S.eq[S.tr]+' contre '+S.eq[S.adv]:'Buzzez dès que vous savez !';x='Bonne réponse : '+pts(S.val||2)}
@@ -938,7 +939,7 @@ function dessine(){if(!S)return;const M=$('m'),y=scrollY;if(cle)return pilote(M,
   b.onpointerdown=b.onclick=()=>{if(b.disabled)return;buzzQ=Q;b.disabled=true;b.textContent='Envoyé…';if(navigator.vibrate)navigator.vibrate(80);D.set(D.B+'buzz/'+D.uid,{e:moi+1,q:Q,t:D.heure}).catch(()=>{if(buzzQ===Q)buzzQ=0;dessine()})}}
  scrollTo(0,y)}
 function pilote(M,y){$('ti').textContent='Formateur';temps();M.textContent='';if(!P)return void message(refus?'Accès refusé':'Connexion…',refus);if(!lie)h(M,'p','Connexion perdue, nouvelle tentative…','pt');
- h(M,'h1',S.ph==='attente'?'Réglez la partie sur l’ordinateur':S.ph==='fin'?'Fin de la patrouille':S.ph==='carte'?S.jeu+' • '+(S.mode==='tous'?'tous':S.mode==='duel'?S.eq[S.tr]+' / '+S.eq[S.adv]:S.eq[S.tr]):S.ph==='case'?S.eq[S.tr]+' : '+S.cas:'À '+S.eq[S.tr]+' de jouer');if(S.note&&S.ph==='de')h(M,'p',S.note);
+ h(M,'h1',S.ph==='attente'?'Réglez la partie sur l’ordinateur':S.ph==='fin'?'Fin de la patrouille':S.ph==='carte'?S.jeu+' • '+(S.mode==='tous'?'tous':S.mode==='duel'?S.eq[S.tr]+' / '+S.eq[S.adv]:S.eq[S.tr]):S.ph==='case'?S.eq[S.tr]+' : '+S.cas:S.roule?'Le dé roule…':'À '+S.eq[S.tr]+' de jouer');if(S.note&&S.ph==='de')h(M,'p',S.note);
  if(P.r.length){const c=h(M,'div',null,'ca so');h(c,'h2','Réponse (vous seul la voyez)');const u=h(c,'ul');for(const x of P.r)h(u,'li',x)}
  if(S.bz&&(S.bz.o||[]).length)h(M,'p','Buzz : '+S.bz.o.map((i,k)=>(k+1)+'. '+S.eq[i]+((S.bz.ko||[]).includes(i)?' (faux)':'')).join('   '));
  const g=[h(M,'div',null,'bt'),h(M,'div',null,'bt')];P.b.map((b,i)=>[b,i]).sort((a,b)=>b[0][1]-a[0][1]||a[0][5]-b[0][5]).forEach(([[t,p,d,e,on,o],i])=>{const b=h(g[e?1:0],'button',t,(p?'p ':'')+(e?'e ':'')+(on?'on':''));if(e)b.style.setProperty('--k',EQ[e-1]);b.disabled=!!d||envoi===P.v||!lie;b.onclick=()=>{if(t==='Terminer'&&!confirm('Terminer la partie ?'))return;envoi=P.v;document.querySelectorAll('.bt button').forEach(x=>x.disabled=true);D.set(D.B+'cmd',{v:P.v,i,n:Date.now()}).catch(()=>{envoi=0;dessine()});const v=P.v;setTimeout(()=>{if(envoi===v){envoi=0;dessine()}},2500)}});
